@@ -1,0 +1,182 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Projective Non-Injectivity and Ratio Spectrum of Partial-Fraction Residue Maps with Prescribed Real Parts (MathOverflow 178616)"
+  description: >-
+    Complete Lean 4 negative resolution of MathOverflow question 178616 (posed
+    by Dunham on August 15, 2014; edited April 22, 2015), together with the
+    companion AMS LaTeX paper in paper/mathoverflow_178616.tex. For admissible
+    left-half-plane tuples s, t in C^p with m leading conjugate pairs and
+    p - 2m negative real entries sharing all real parts, establishes the exact
+    equivalence between constant substituted partial-fraction numerators
+    Q_{s, t}(X) = c and real projective coincidence K_i(s) = sigma * K_i(t) of
+    the inverse residue map K_i(s) = s_i * prod_{j != i} (s_j^2 - s_i^2) (with
+    automatic reality of c and positivity sigma > 0 when 2m < p), proves
+    projective injectivity for m <= 1 and p > 4m (and unscaled injectivity for
+    p >= 4m), constructs for every triple of distinct negative real parts at
+    (p, m) = (6, 3) a one-parameter counterexample family bifurcating from the
+    closed-form logarithmic-potential equilibrium
+    (1, (sqrt 6 +- 1) / sqrt 19, (sqrt 6 -+ 1) / sqrt 19) with normalized
+    Jacobian determinant 7594065312 / 3125, proves that every positive non-unit
+    ratio sigma != 1 (and every positive non-unit constant numerator c != 1) is
+    realized at (6, 3), and extends projective non-injectivity to every
+    (2m, m) with m >= 3 for both 0 < sigma < 1 and sigma > 1.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.AG", "math.CV"]
+  msc2020: ["14P05", "12D10", "26C15", "30C15"]
+
+sources:
+  - title: "Projective Non-Injectivity and Ratio Spectrum of Partial-Fraction Residue Maps with Prescribed Real Parts"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_178616.tex"
+    relationship: "other"
+    note: "Original negative resolution of MathOverflow question 178616, combining Lagrange odd-moment and real-pole positive regimes, the closed-form (6, 3) logarithmic-potential transposition equilibrium for arbitrary distinct negative real parts, the sqrt 15 dual-pair polynomial-syzygy construction realizing every positive non-unit ratio, and the trigonometric cone-at-infinity implicit-function induction for all (2m, m) with m >= 3; formalized in Mathoverflow178616.lean with AMS paper paper/mathoverflow_178616.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "A question on partial fraction decompositions"
+    authors:
+      - "Dunham"
+    type: "website"
+    location: "https://mathoverflow.net/questions/178616"
+    relationship: "background"
+    note: "Source MathOverflow question 178616 (asked August 15, 2014; edited April 22, 2015), asking whether two distinct admissible tuples s, t in C^p with m conjugate pairs and p - 2m negative real entries sharing all real parts can yield a constant substituted partial-fraction numerator Q_{s, t}(X), or equivalently satisfy inverseCoefficient s i = sigma * inverseCoefficient t i for a nonzero real ratio sigma."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "Sur certains polynomes qui verifient une equation differentielle lineaire du second ordre et sur la theorie des fonctions de Lame"
+    authors:
+      - "T. J. Stieltjes"
+    type: "paper"
+    location: "Acta Math. 6 (1885), 321-326 (doi:10.1007/BF02400421)"
+    relationship: "background"
+    note: "Classical background on one-dimensional logarithmic interaction potential equilibria governing the imaginary-axis scaling limit of the inverse residue map."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing real-algebraic and analytic proof discovery, Lean 4 formalization over Mathlib, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from Dunham's MathOverflow question 178616 (August 2014, edited April 2015); formalized over Mathlib without sorry, decide, native_decide, heartbeat overrides, or custom axioms, and verified independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents discovered the closed-form (6, 3) logarithmic-potential equilibrium, the sqrt 15 dual-pair polynomial-syzygy full-spectrum construction, the trigonometric cone-at-infinity induction for all m >= 3, and the positive injectivity regimes, wrote Mathoverflow178616.lean, and prepared paper/mathoverflow_178616.tex."
+
+fidelity:
+  divergences: >-
+    None. Indices use Fin p (0-based) with block map realPartBlock m i equal to
+    i / 2 for i < 2m and i - m for i >= 2m, matching Dunham's m leading
+    conjugate pairs (positive imaginary part first) and p - 2m negative real
+    entries with pairwise distinct negative real parts across blocks. Both the
+    updated real projective ratio formulation inverseCoefficient s i = sigma *
+    inverseCoefficient t i (refuted by not_mathoverflow_178616) and the original
+    constant substituted numerator formulation substitutedNumerator s t = C(c)
+    are formalized and proved equivalent in substitutedNumerator_eq_C_iff and
+    exists_complex_ratio_iff_exists_real_ratio.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and comparator across all sixteen exported theorems (zero sorry, zero decide or native_decide, zero maxHeartbeats overrides, depending solely on propext, Classical.choice, and Quot.sound), exact symbolic verification over Q(sqrt 6, sqrt 19) and Q(sqrt 15) of every equilibrium value, Jacobian matrix, determinant, and polynomial syzygy, and programmatic alignment and citation checks against paper/mathoverflow_178616.tex."
+
+alignment:
+  namespace: "Mathoverflow178616"
+  statements:
+    - source: "Theorem 1.1(1), first assertion (paper/mathoverflow_178616.tex); injectivity of squared admissible parameters"
+      lean: "Mathoverflow178616.Admissible.sq_injective"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves that i |-> (s i)^2 is injective on Fin p for every admissible tuple s with 2m <= p."
+    - source: "Theorem 1.1(1), second assertion (paper/mathoverflow_178616.tex); nonvanishing of inverse partial-fraction coefficients"
+      lean: "Mathoverflow178616.Admissible.inverseCoefficient_ne_zero"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves inverseCoefficient s i != 0 for every admissible tuple s with 2m <= p and every i : Fin p."
+    - source: "Section 2.1, equation (2.2) (paper/mathoverflow_178616.tex); conjugation equivariance of inverse coefficients"
+      lean: "Mathoverflow178616.Admissible.inverseCoefficient_conjIdx"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves inverseCoefficient s (conjIdx m hm i) = star (inverseCoefficient s i) for every admissible s."
+    - source: "Theorem 1.1(1), third assertion (paper/mathoverflow_178616.tex); partial-fraction decomposition identity"
+      lean: "Mathoverflow178616.partial_fraction_identity"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves (prod_i (x + s_i^2))^(-1) = sum_i pfCoefficient s i * s_i / (x + s_i^2) whenever x + s_i^2 != 0 for all i."
+    - source: "Theorem 1.1(2), first assertion (paper/mathoverflow_178616.tex); constant substituted numerator characterization"
+      lean: "Mathoverflow178616.substitutedNumerator_eq_C_iff"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves substitutedNumerator s t = C(c) iff c * inverseCoefficient s i = inverseCoefficient t i for all i."
+    - source: "Theorem 1.1(2), second assertion (paper/mathoverflow_178616.tex); automatic reality of nonzero projective ratios"
+      lean: "Mathoverflow178616.exists_complex_ratio_iff_exists_real_ratio"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves that substitutedNumerator s t is constant iff inverseCoefficient s i = sigma * inverseCoefficient t i for some nonzero real sigma."
+    - source: "Theorem 1.1(3) (paper/mathoverflow_178616.tex); automatic positivity of sigma in the presence of a real entry"
+      lean: "Mathoverflow178616.ratio_pos_of_two_mul_lt"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves sigma > 0 whenever 2m < p and admissible s, t with shared real parts satisfy inverseCoefficient s i = sigma * inverseCoefficient t i."
+    - source: "Theorem 1.2(1) (paper/mathoverflow_178616.tex); projective injectivity for at most one conjugate pair (m <= 1)"
+      lean: "Mathoverflow178616.projective_injective_of_le_one"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves projective injectivity on shared-real-part fibers whenever m <= 1 and 2m <= p via first and third Lagrange odd-moment identities."
+    - source: "Theorem 1.2(2) (paper/mathoverflow_178616.tex); projective injectivity in the real-pole-dominated regime p > 4m"
+      lean: "Mathoverflow178616.projective_injective_of_four_mul_lt"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves projective injectivity on shared-real-part fibers whenever 4m < p."
+    - source: "Theorem 1.2(3) (paper/mathoverflow_178616.tex); unscaled injectivity at sigma = 1 for p >= 4m"
+      lean: "Mathoverflow178616.injective_of_four_mul_le"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves s = t whenever 4m <= p and admissible s, t with shared real parts satisfy inverseCoefficient s = inverseCoefficient t."
+    - source: "Proposition 4.1 (paper/mathoverflow_178616.tex); absence of off-diagonal imaginary-axis limiting equilibria at m = 2"
+      lean: "Mathoverflow178616.limiting_equilibrium_no_off_diagonal_two"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves (b_0, b_1) = (b'_0, b'_1) for any positive off-collision solution of the m = 2 imaginary-axis logarithmic-potential limiting equations."
+    - source: "Theorem 1.3 (paper/mathoverflow_178616.tex); universal prescribed-real-parts counterexample family at (p, m) = (6, 3)"
+      lean: "Mathoverflow178616.prescribed_real_parts_counterexample_six_three"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Constructs for any three distinct negative reals a_0, a_1, a_2 a one-parameter family of distinct admissible counterexamples in C^6 with sigma(eps) -> 1 and rescaled imaginary parts converging to (1, (sqrt 6 +- 1) / sqrt 19, (sqrt 6 -+ 1) / sqrt 19)."
+    - source: "Theorem 1.3, corollary (paper/mathoverflow_178616.tex); disproof of MathOverflow 178616"
+      lean: "Mathoverflow178616.not_mathoverflow_178616"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Refutes universal fixed-real-part projective injectivity of inverseCoefficient across admissible tuples."
+    - source: "Theorem 1.4, first assertion (paper/mathoverflow_178616.tex); full positive non-unit projective ratio spectrum at (p, m) = (6, 3)"
+      lean: "Mathoverflow178616.full_ratio_spectrum_six_three"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves that every real sigma > 0 with sigma != 1 occurs as the projective ratio of distinct admissible s, t : Fin 6 -> C with shared real parts."
+    - source: "Theorem 1.4, second assertion (paper/mathoverflow_178616.tex); full positive non-unit constant substituted numerator spectrum at (6, 3)"
+      lean: "Mathoverflow178616.full_constant_numerator_spectrum_six_three"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Proves that every real c > 0 with c != 1 satisfies substitutedNumerator s t = C(c) for distinct admissible s, t : Fin 6 -> C with shared real parts."
+    - source: "Theorem 1.5 (paper/mathoverflow_178616.tex); projective non-injectivity for all (p, m) = (2m, m) with m >= 3"
+      lean: "Mathoverflow178616.counterexample_all_even_ge_three"
+      module: "Mathoverflow178616"
+      status: "proved"
+      note: "Constructs for every m >= 3 distinct admissible counterexamples in C^(2m) with shared real parts realizing both 0 < sigma < 1 and sigma > 1 (and constant substituted numerator C(sigma^(-1)))."
+
+acknowledgements: "Built with Lean 4 and Mathlib by the mathlib community. Problem posed by Dunham on MathOverflow (question 178616, August 2014; edited April 2015)."

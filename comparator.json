@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "enable_nanoda": true,
+  "theorem_names": [
+    "Mathoverflow178616.Admissible.sq_injective",
+    "Mathoverflow178616.Admissible.inverseCoefficient_ne_zero",
+    "Mathoverflow178616.Admissible.inverseCoefficient_conjIdx",
+    "Mathoverflow178616.partial_fraction_identity",
+    "Mathoverflow178616.substitutedNumerator_eq_C_iff",
+    "Mathoverflow178616.exists_complex_ratio_iff_exists_real_ratio",
+    "Mathoverflow178616.ratio_pos_of_two_mul_lt",
+    "Mathoverflow178616.projective_injective_of_le_one",
+    "Mathoverflow178616.projective_injective_of_four_mul_lt",
+    "Mathoverflow178616.injective_of_four_mul_le",
+    "Mathoverflow178616.limiting_equilibrium_no_off_diagonal_two",
+    "Mathoverflow178616.prescribed_real_parts_counterexample_six_three",
+    "Mathoverflow178616.not_mathoverflow_178616",
+    "Mathoverflow178616.full_ratio_spectrum_six_three",
+    "Mathoverflow178616.full_constant_numerator_spectrum_six_three",
+    "Mathoverflow178616.counterexample_all_even_ge_three"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

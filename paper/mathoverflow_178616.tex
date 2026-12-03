@@ -1,0 +1,1199 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\setlist[enumerate]{leftmargin=2.2em,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Real}{\mathrm{Re}}
+\newcommand{\Imag}{\mathrm{Im}}
+\newcommand{\natDeg}{\mathrm{natDeg}}
+\newcommand{\lu}{\_\allowbreak}
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\title[Projective Non-Injectivity of Partial-Fraction Residue Maps]{Projective
+Non-Injectivity and Ratio Spectrum of Partial-Fraction Residue Maps with
+Prescribed Real Parts}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 14P05; Secondary 12D10, 26C15, 30C15}
+\keywords{Partial-fraction decomposition, projective injectivity, Lagrange
+interpolation, logarithmic interaction potential, implicit function theorem}
+
+\begin{document}
+
+\begin{abstract}
+We answer a question posed by Dunham on MathOverflow (Question~178616) in the
+negative and determine both positive and negative regimes for the projective
+partial-fraction residue problem with prescribed negative real parts. For
+integers $p \ge 1$ and $0 \le 2m \le p$, let $\cA_{p, m}$ denote the set of
+tuples $s = (s_0, \dots, s_{p - 1}) \in \C^p$ in the open left half-plane
+consisting of $m$ leading complex-conjugate pairs (with positive imaginary part
+first) followed by $p - 2m$ negative real entries, with pairwise distinct real
+parts across the $m$ pairs and the $p - 2m$ real entries. Writing
+$1 / \prod_{i = 0}^{p - 1} (x + s_i^2) = \sum_{i = 0}^{p - 1} c_i(s) s_i /
+(x + s_i^2)$, where $c_i(s)^{-1} = s_i \prod_{j \neq i} (s_j^2 - s_i^2)$,
+Dunham asked whether two distinct tuples $s, t \in \cA_{p, m}$ sharing all real
+parts can make the substituted numerator polynomial
+$Q_{s, t}(X) = \sum_{i = 0}^{p - 1} c_i(s) t_i \prod_{j \neq i} (X + t_j^2)$
+constant, or equivalently satisfy $c_i(s)^{-1} = \sigma \, c_i(t)^{-1}$ for all
+$i$ and some nonzero real constant $\sigma$. After verifying the equivalence of
+the two formulations and automatic reality of any complex ratio (together with
+strict positivity $\sigma > 0$ when $2m < p$), we prove projective injectivity
+for all $m \le 1$ and all $p > 4m$ (and unscaled injectivity at $\sigma = 1$
+for all $p \ge 4m$). On the negative side, while the $m = 2$ imaginary-axis
+logarithmic-potential limit has no off-diagonal solutions, at $(p, m) = (6, 3)$
+we construct for every triple of distinct negative reals $(a_0, a_1, a_2)$ a
+one-parameter family of distinct counterexamples
+$(s_\varepsilon, t_\varepsilon) \in \cA_{6, 3}^2$ with pair real parts
+$(a_0, a_1, a_2)$ and positive ratios $\sigma_\varepsilon \to 1$, bifurcating
+via the implicit function theorem from the closed-form critical transposition
+equilibrium $(1, (\sqrt{6} \pm 1)/\sqrt{19}, (\sqrt{6} \mp 1)/\sqrt{19})$ with
+normalized $6 \times 6$ Jacobian determinant $7594065312 / 3125 \neq 0$. A
+second closed-form degeneration governed by $\{1/\sqrt{15}, 8/\sqrt{15}\}$ and
+an explicit polynomial syzygy realizes every positive ratio $\sigma \neq 1$ (and
+every positive non-unit constant numerator $Q_{s, t}(X) = c$) at
+$(p, m) = (6, 3)$, and a trigonometric cone-at-infinity implicit-function
+induction extends projective non-injectivity to every $(p, m) = (2m, m)$ with
+$m \ge 3$ for both $0 < \sigma < 1$ and $\sigma > 1$. All results are formally
+verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $p \ge 1$ and $m \ge 0$ be integers with $2m \le p$. For each index
+$i \in \{0, \dots, p - 1\}$, define its real-part block index by
+\begin{equation}\label{eq:block}
+  \beta_m(i) = \begin{cases}
+    \lfloor i / 2 \rfloor, & \text{if } 0 \le i < 2m, \\
+    i - m, & \text{if } 2m \le i < p.
+  \end{cases}
+\end{equation}
+A parameter tuple $s = (s_0, \dots, s_{p - 1}) \in \C^p$ is called
+\emph{admissible} (with $m$ conjugate pairs), written $s \in \cA_{p, m}$, if:
+\begin{enumerate}
+\item $\Real(s_i) < 0$ for all $0 \le i < p$;
+\item $\Real(s_i) = \Real(s_j)$ if and only if $\beta_m(i) = \beta_m(j)$, for
+  all $0 \le i, j < p$;
+\item $\Imag(s_i) = 0$ for all $2m \le i < p$;
+\item $\Imag(s_{2\ell}) > 0$ and $s_{2\ell + 1} = \overline{s_{2\ell}}$ for all
+  $0 \le \ell < m$.
+\end{enumerate}
+Thus the first $2m$ coordinates consist of $m$ strict complex-conjugate pairs
+$a_\ell \pm \ii b_\ell$ ($a_\ell < 0$, $b_\ell > 0$, ordered with $+b_\ell$
+before $-b_\ell$), the remaining $p - 2m$ coordinates are negative real numbers
+$r_{2m}, \dots, r_{p - 1} < 0$, and the $p - m$ real numbers
+$a_0, \dots, a_{m - 1}, r_{2m}, \dots, r_{p - 1}$ are pairwise distinct.
+Because every coordinate lies in the open left half-plane and no two coordinates
+coincide, the squares $s_0^2, \dots, s_{p - 1}^2$ are pairwise distinct, so the
+rational function $1 / \prod_{i = 0}^{p - 1} (x + s_i^2)$ has simple poles at
+$-s_0^2, \dots, -s_{p - 1}^2$. Its inverse partial-fraction residue vector
+$K(s) = (K_0(s), \dots, K_{p - 1}(s)) \in (\C^\times)^p$ is defined by
+\begin{equation}\label{eq:Kdef}
+  K_i(s) = s_i \prod_{\substack{0 \le j < p \\ j \neq i}} (s_j^2 - s_i^2),
+  \qquad c_i(s) = K_i(s)^{-1} \qquad (0 \le i < p),
+\end{equation}
+so that
+\begin{equation}\label{eq:pfd}
+  \frac{1}{\prod_{i = 0}^{p - 1} (x + s_i^2)}
+    = \sum_{i = 0}^{p - 1} \frac{c_i(s) s_i}{x + s_i^2}
+  \qquad \text{for all } x \in \C \setminus \{-s_0^2, \dots, -s_{p - 1}^2\}.
+\end{equation}
+
+Given a second tuple $t \in \cA_{p, m}$ with $\Real(s_i) = \Real(t_i)$ for all
+$i$ (which forces $t_i = s_i$ on the real block $2m \le i < p$, while leaving
+the $m$ positive imaginary parts $b'_\ell = \Imag(t_{2\ell}) > 0$ free), define
+the substituted numerator polynomial
+\begin{equation}\label{eq:Qdef}
+  Q_{s, t}(X) = \sum_{i = 0}^{p - 1} c_i(s) t_i
+    \prod_{\substack{0 \le j < p \\ j \neq i}} (X + t_j^2) \in \C[X],
+\end{equation}
+so that
+$\sum_{i = 0}^{p - 1} c_i(s) t_i / (x + t_i^2) =
+Q_{s, t}(x) / \prod_{i = 0}^{p - 1} (x + t_i^2)$. On MathOverflow~\cite{Dun14},
+Dunham asked whether $s \neq t$ with $\Real(s_i) = \Real(t_i)$ can ever produce
+a constant polynomial $Q_{s, t}(X)$, and reformulated the problem as asking
+whether the projectivized polynomial map
+$s \mapsto [K_0(s) : \dots : K_{p - 1}(s)] \in \PP^{p - 1}(\C)$ is injective on
+every fixed-real-part fiber of $\cA_{p, m}$, that is, whether for all $p \ge 1$,
+$0 \le 2m \le p$, and all $s, t \in \cA_{p, m}$ with $\Real(s_i) = \Real(t_i)$
+and $s \neq t$, there is no nonzero $\sigma \in \R$ satisfying
+\begin{equation}\label{eq:proj}
+  K_i(s) = \sigma \, K_i(t) \qquad \text{for all } 0 \le i < p.
+\end{equation}
+
+From the viewpoint of real algebraic geometry, when the $p - m$ negative real
+parts are fixed, projective coincidence $[K(s)] = [K(t)]$ imposes $2m$ real
+polynomial equations (from the $m$ complex equations
+$K_{2\ell}(s) = \sigma K_{2\ell}(t)$, since the odd-index equations follow by
+complex conjugation) together with $p - 2m$ real polynomial equations (from the
+real entries $i \ge 2m$) on the $2m + 1$ real unknowns
+$(b_0, \dots, b_{m - 1}, b'_0, \dots, b'_{m - 1}, \sigma) \in
+(0, \infty)^{2m} \times \R^\times$. In the purely conjugate-pair case $p = 2m$,
+the off-diagonal incidence locus therefore has expected real dimension
+$(2m + 1) - 2m = 1$, suggesting the possibility of smooth one-parameter curves
+of non-trivial solutions once $m$ is large enough for non-diagonal real branches
+to enter the positive orthant $(0, \infty)^{2m}$.
+
+We prove that Dunham's projective injectivity fails already at
+$(p, m) = (6, 3)$, and in fact fails for every fixed triple of distinct negative
+real parts at $(6, 3)$, for every positive non-unit ratio
+$\sigma \in (0, 1) \cup (1, \infty)$ at $(6, 3)$, and for every
+$(p, m) = (2m, m)$ with $m \ge 3$, while holding unconditionally whenever
+$m \le 1$ or $p > 4m$ (and for $\sigma = 1$ whenever $p \ge 4m$). Every proof is
+completely analytic and free of numerical approximation, relying only on
+Lagrange interpolation~\cite{HJ12,Lan02}, explicit quadratic radical equilibria
+related to one-dimensional logarithmic potentials~\cite{Sti85}, and the
+finite-dimensional implicit function theorem~\cite{KP13,Lan99}.
+
+\begin{theorem}[Partial-fraction equivalence and reality/positivity of
+$\sigma$]\label{thm:equiv}
+Let $p \ge 1$ and $0 \le 2m \le p$, and let $s, t \in \cA_{p, m}$.
+\begin{enumerate}
+\item The squares $s_0^2, \dots, s_{p - 1}^2$ are pairwise distinct,
+  $K_i(s) \neq 0$ for all $i$, and the partial-fraction expansion~\eqref{eq:pfd}
+  holds for all $x \in \C$ with $x + s_i^2 \neq 0$ for every $i$.
+\item For any $c \in \C$, one has $Q_{s, t}(X) = c$ in $\C[X]$ if and only if
+  $c \, K_i(s) = K_i(t)$ for all $0 \le i < p$. Moreover, there exists
+  $c \in \C$ with $Q_{s, t}(X) = c$ if and only if there exists
+  $\sigma \in \R \setminus \{0\}$ such that $K_i(s) = \sigma \, K_i(t)$ for all
+  $0 \le i < p$, in which case $c = \sigma^{-1}$.
+\item If $2m < p$, $\Real(s_i) = \Real(t_i)$ for all $i$, and
+  $K_i(s) = \sigma \, K_i(t)$ for all $i$ with $\sigma \in \R$, then necessarily
+  $\sigma > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Positive regimes: low complex rank and real-pole
+dominance]\label{thm:pos}
+Let $p \ge 1$ and $0 \le 2m \le p$, and let $s, t \in \cA_{p, m}$ satisfy
+$\Real(s_i) = \Real(t_i)$ for all $0 \le i < p$.
+\begin{enumerate}
+\item If $m \le 1$ and $K_i(s) = \sigma \, K_i(t)$ for all $i$ and some
+  $\sigma \in \R \setminus \{0\}$, then $s = t$.
+\item If $p > 4m$ and $K_i(s) = \sigma \, K_i(t)$ for all $i$ and some
+  $\sigma \in \R \setminus \{0\}$, then $s = t$.
+\item If $p \ge 4m$ and $K_i(s) = K_i(t)$ for all $i$ (the unscaled case
+  $\sigma = 1$), then $s = t$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal prescribed-real-parts counterexamples at
+$(p, m) = (6, 3)$ and disproof]\label{thm:sixthree}
+Let $a_0, a_1, a_2 < 0$ be any three pairwise distinct negative real numbers.
+There exist $\varepsilon_0 > 0$, families
+$S(\varepsilon), T(\varepsilon) \in \cA_{6, 3}$, and a function
+$\sigma : (0, \varepsilon_0) \to (0, \infty)$ such that for every
+$\varepsilon \in (0, \varepsilon_0)$:
+\begin{enumerate}
+\item $\Real(S(\varepsilon)_{2\ell}) = a_\ell$ for $\ell \in \{0, 1, 2\}$, and
+  $\Real(S(\varepsilon)_i) = \Real(T(\varepsilon)_i)$ for all $0 \le i < 6$;
+\item $S(\varepsilon) \neq T(\varepsilon)$ and $\sigma(\varepsilon) > 0$;
+\item $K_i(S(\varepsilon)) = \sigma(\varepsilon) \, K_i(T(\varepsilon))$ for all
+  $0 \le i < 6$, and equivalently
+  $Q_{S(\varepsilon), T(\varepsilon)}(X) = \sigma(\varepsilon)^{-1}$ is a
+  nonzero constant polynomial;
+\item as $\varepsilon \to 0^+$, one has $\sigma(\varepsilon) \to 1$,
+  $\varepsilon \, \Imag(S(\varepsilon)_0) = 1$,
+  $\varepsilon \, \Imag(T(\varepsilon)_0) \to 1$, and
+  \begin{align*}
+    \bigl(\varepsilon \, \Imag(S(\varepsilon)_2),\,
+      \varepsilon \, \Imag(S(\varepsilon)_4)\bigr)
+      &\longrightarrow
+      \left(\frac{\sqrt{6} + 1}{\sqrt{19}},\,
+        \frac{\sqrt{6} - 1}{\sqrt{19}}\right), \\
+    \bigl(\varepsilon \, \Imag(T(\varepsilon)_2),\,
+      \varepsilon \, \Imag(T(\varepsilon)_4)\bigr)
+      &\longrightarrow
+      \left(\frac{\sqrt{6} - 1}{\sqrt{19}},\,
+        \frac{\sqrt{6} + 1}{\sqrt{19}}\right).
+  \end{align*}
+\end{enumerate}
+In particular, taking $(a_0, a_1, a_2) = (-1, -2, -3)$ and
+$\varepsilon = \varepsilon_0 / 2$ refutes Dunham's conjecture~\cite{Dun14}. By
+contrast, for $m = 2$ the corresponding imaginary-axis limiting system admits no
+off-diagonal solution in $(0, \infty)^2$ (Proposition~\ref{prop:mtwo}).
+\end{theorem}
+
+\begin{theorem}[Complete positive non-unit ratio spectrum at
+$(p, m) = (6, 3)$]\label{thm:spectrum}
+For every real number $\sigma > 0$ with $\sigma \neq 1$, there exist distinct
+admissible tuples $s, t \in \cA_{6, 3}$ with $\Real(s_i) = \Real(t_i)$ for all
+$0 \le i < 6$ such that $K_i(s) = \sigma \, K_i(t)$ for all $0 \le i < 6$.
+Equivalently, for every real constant $c > 0$ with $c \neq 1$, there exist
+distinct $s, t \in \cA_{6, 3}$ with shared real parts such that
+$Q_{s, t}(X) = c$.
+\end{theorem}
+
+\begin{theorem}[Projective non-injectivity for all $m \ge 3$ at
+$p = 2m$]\label{thm:alleven}
+For every integer $m \ge 3$, there exist distinct admissible tuples
+$s, t \in \cA_{2m, m}$ with $\Real(s_i) = \Real(t_i)$ for all $0 \le i < 2m$ and
+a real number $\sigma \in (0, 1)$ such that $K_i(s) = \sigma \, K_i(t)$ for all
+$0 \le i < 2m$ and $Q_{s, t}(X) = \sigma^{-1}$. By exchanging $s$ and $t$, there
+likewise exist counterexamples in $\cA_{2m, m}$ with $\sigma > 1$ and
+$Q_{t, s}(X) = \sigma$.
+\end{theorem}
+
+\section{Partial-fraction equivalence, conjugate symmetry, and positive
+regimes}\label{sec:pos}
+
+\subsection{Proof of Theorem~\ref{thm:equiv}}\label{subsec:equiv}
+
+Let $s \in \cA_{p, m}$ with $p \ge 1$ and $2m \le p$. Since $\Real(s_i) < 0$,
+every $s_i$ is nonzero. If $s_i = s_j$, then $\beta_m(i) = \beta_m(j)$, so
+either $i = j$ or $i, j < 2m$ lie in the same conjugate pair
+$\{2\ell, 2\ell + 1\}$; the latter with $i \neq j$ is impossible because
+$\Imag(s_{2\ell}) > 0 > \Imag(s_{2\ell + 1})$. If $s_i^2 = s_j^2$, then
+$s_i = \pm s_j$, and $s_i = -s_j$ is excluded because $\Real(s_i)$ and
+$\Real(s_j)$ are both negative. Hence the nodes $u_i = s_i^2$ are pairwise
+distinct and every $K_i(s)$ is nonzero.
+
+Consider the Lagrange interpolation polynomial
+\begin{equation}\label{eq:lagrange}
+  L_u(X) = \sum_{i = 0}^{p - 1}
+    \left(\prod_{j \neq i} (u_j - u_i)\right)^{-1}
+    \prod_{j \neq i} (X + u_j) \in \C[X].
+\end{equation}
+Each summand has degree at most $p - 1$, and $L_u(-u_k) = 1$ for all
+$0 \le k < p$. Since $-u_0, \dots, -u_{p - 1}$ are $p$ distinct roots of
+$L_u(X) - 1$ while $\deg(L_u - 1) < p$, we obtain
+$L_u(X) = 1$~\cite{HJ12,Lan02}. Evaluating at any $x \in \C$ with
+$x + s_i^2 \neq 0$ for all $i$, dividing by $\prod_{i = 0}^{p - 1} (x + s_i^2)$,
+and rewriting $\bigl(\prod_{j \neq i} (s_j^2 - s_i^2)\bigr)^{-1} = c_i(s) s_i$
+yields~\eqref{eq:pfd} and proves Theorem~\ref{thm:equiv}(1).
+
+For Theorem~\ref{thm:equiv}(2), let $s, t \in \cA_{p, m}$ and evaluate
+$Q_{s, t}(X)$ at $-t_i^2$: every term $k \neq i$ vanishes, leaving
+$Q_{s, t}(-t_i^2) = c_i(s) t_i \prod_{j \neq i} (t_j^2 - t_i^2) =
+K_i(s)^{-1} K_i(t)$. Thus $Q_{s, t}(X) = c$ forces $c \, K_i(s) = K_i(t)$ for
+every $i$. Conversely, if $c \, K_i(s) = K_i(t)$ for all $i$, then
+$c_i(s) t_i = c \bigl(\prod_{j \neq i} (t_j^2 - t_i^2)\bigr)^{-1}$, so
+$Q_{s, t}(X) = c \, L_{t^2}(X) = c$.
+
+Define the index involution $\tau : \{0, \dots, p - 1\} \to \{0, \dots, p - 1\}$
+exchanging $2\ell$ and $2\ell + 1$ for $0 \le \ell < m$ and fixing each
+$i \ge 2m$. Admissibility ensures $s_{\tau(i)} = \overline{s_i}$ for every $i$.
+Reindexing the product over $j \neq \tau(i)$ via the bijection $\tau$ shows that
+\begin{equation}\label{eq:conjK}
+  K_{\tau(i)}(s)
+    = s_{\tau(i)} \prod_{j \neq i} (s_{\tau(j)}^2 - s_{\tau(i)}^2)
+    = \overline{s_i} \prod_{j \neq i} (\overline{s_j}^2 - \overline{s_i}^2)
+    = \overline{K_i(s)}.
+\end{equation}
+Now suppose $Q_{s, t}(X) = c$ for some $c \in \C$, so $c \, K_i(s) = K_i(t)$ for
+all $i$. Since $p \ge 1$ and $K_0(t) \neq 0$, we have $c \neq 0$. Taking complex
+conjugates at $i = 0$ gives
+$\overline{c} \, K_{\tau(0)}(s) = K_{\tau(0)}(t) = c \, K_{\tau(0)}(s)$;
+cancelling $K_{\tau(0)}(s) \neq 0$ yields $\overline{c} = c$, so
+$c \in \R \setminus \{0\}$, and $\sigma = c^{-1} \in \R \setminus \{0\}$
+satisfies $K_i(s) = \sigma \, K_i(t)$ for all $i$. The converse is immediate
+with $c = \sigma^{-1}$. In addition, when $p = 2m$ and $\sigma \in \R$,
+conjugate equivariance~\eqref{eq:conjK} implies that
+$K_i(s) = \sigma \, K_i(t)$ holds for all $0 \le i < 2m$ as soon as it holds on
+the $m$ even indices $i = 2\ell$ ($0 \le \ell < m$).
+
+For Theorem~\ref{thm:equiv}(3), assume $2m < p$ and consider the real index
+$k = 2m$. Since $\Imag(s_j) = \Imag(t_j) = 0$ and $\Real(s_j) = \Real(t_j)$ for
+all $j \ge 2m$, we have $s_j = t_j$ for all $j \ge 2m$; in particular
+$r = s_k = t_k \in (-\infty, 0)$. Separating the product in $K_k$ into $j < 2m$
+and $j > 2m$ yields
+\[
+  K_k(s) = C \prod_{\ell = 0}^{m - 1} |s_{2\ell}^2 - r^2|^2, \qquad
+  K_k(t) = C \prod_{\ell = 0}^{m - 1} |t_{2\ell}^2 - r^2|^2, \qquad
+  C = r \prod_{j = 2m + 1}^{p - 1} (t_j^2 - r^2) \neq 0,
+\]
+because $s_{2\ell + 1}^2 - r^2 = \overline{s_{2\ell}^2 - r^2}$ and
+$\Imag(s_{2\ell}^2 - r^2) = 2 \, \Real(s_{2\ell}) \, \Imag(s_{2\ell}) < 0$.
+Cancelling $C$ from $K_k(s) = \sigma \, K_k(t)$ expresses $\sigma$ as a quotient
+of two strictly positive real numbers, so $\sigma > 0$. \qed
+
+\subsection{Proof of Theorem~\ref{thm:pos}}\label{subsec:posproof}
+
+\emph{Case $m \le 1$.} If $m = 0$, every coordinate of $s$ and $t$ is real, so
+$\Real(s_i) = \Real(t_i)$ immediately gives $s = t$. Suppose $m = 1$, so
+$p \ge 2$, and assume for contradiction that $s \neq t$ and
+$K_i(s) = \sigma \, K_i(t)$ with $\sigma \in \R \setminus \{0\}$, i.e.,
+$c_i(t) = \sigma \, c_i(s)$ for all $i$.
+
+For any $p$ distinct nodes $u_0, \dots, u_{p - 1} \in \C$ and any integer
+$0 \le r \le p - 2$, Lagrange interpolation of $X^r$ at $u_0, \dots, u_{p - 1}$
+gives the polynomial identity
+\[
+  \sum_{i = 0}^{p - 1} u_i^r
+    \left(\prod_{j \neq i} (u_j - u_i)\right)^{-1}
+    \prod_{j \neq i} (u_j - X) = X^r.
+\]
+Comparing coefficients of $X^{p - 1}$ (where the right-hand side is $0$ and each
+product on the left has leading coefficient $(-1)^{p - 1}$) yields the classical
+Euler--Lagrange vanishing
+$\sum_{i = 0}^{p - 1} u_i^r \bigl(\prod_{j \neq i} (u_j - u_i)\bigr)^{-1} =
+0$~\cite{HJ12}. Setting $u_i = s_i^2$ turns this into the odd moment identity
+\begin{equation}\label{eq:moment}
+  \sum_{i = 0}^{p - 1} s_i^{2r + 1} c_i(s) = 0 \qquad (0 \le r \le p - 2).
+\end{equation}
+The same identity holds for $t$; dividing $\sum_i t_i^{2r + 1} c_i(t) = 0$ by
+$\sigma \neq 0$ and subtracting eliminates all real entries $i \ge 2$ (where
+$s_i = t_i$) and gives
+\[
+  (s_0^{2r + 1} - t_0^{2r + 1}) c_0(s)
+    + (s_1^{2r + 1} - t_1^{2r + 1}) c_1(s) = 0
+  \qquad (0 \le r \le p - 2).
+\]
+Write $s_0 = a + \ii b$ and $t_0 = a + \ii b'$ with $a < 0$, $b, b' > 0$, and
+$b \neq b'$ (since $s \neq t$ and $s_i = t_i$ for $i \ge 2$). By conjugate
+symmetry, $s_1 = \overline{s_0}$, $t_1 = \overline{t_0}$, and
+$c_1(s) = \overline{c_0(s)}$. At $r = 0$ (valid for all $p \ge 2$),
+$s_0 - t_0 = \ii(b - b')$, so taking real parts yields
+$-2(b - b') \, \Imag(c_0(s)) = 0$ and hence $\Imag(c_0(s)) = 0$. Since
+$c_0(s) = K_0(s)^{-1} \neq 0$, we have
+$\gamma = \Real(c_0(s)) \in \R \setminus \{0\}$ and $c_0(s) = c_1(s) = \gamma$.
+
+If $p = 2$, the unsubtracted $r = 0$ moment gives
+$0 = \Real(s_0 c_0(s) + s_1 c_1(s)) = 2 a \gamma$, contradicting $a < 0$ and
+$\gamma \neq 0$. If $p \ge 3$, then $r = 1$ satisfies $r + 1 < p$, and expanding
+$\Real\bigl((s_0^3 - t_0^3) + (s_1^3 - t_1^3)\bigr) =
+2\bigl((a^3 - 3 a b^2) - (a^3 - 3 a {b'}^2)\bigr) = -6 a (b - b')(b + b')$
+yields $-6 a (b - b')(b + b') \gamma = 0$, contradicting $a < 0$, $b \neq b'$,
+$b + b' > 0$, and $\gamma \neq 0$. This proves Theorem~\ref{thm:pos}(1).
+
+\smallskip
+\emph{Case $p > 4m$ (and $p \ge 4m$ for $\sigma = 1$).} Introduce the monic
+degree-$2m$ polynomials
+\[
+  Q_s(X) = \prod_{i = 0}^{2m - 1} (X - s_i^2), \qquad
+  Q_t(X) = \prod_{i = 0}^{2m - 1} (X - t_i^2), \qquad
+  P(X) = Q_s(X) - \sigma \, Q_t(X).
+\]
+For every real index $k \in \{2m, \dots, p - 1\}$, we have $s_k = t_k$, and
+splitting the product in $K_k$ into $j < 2m$ and $j \ge 2m$ ($j \neq k$) gives
+\[
+  K_k(s) = C_k (-1)^{2m} Q_s(t_k^2) = C_k Q_s(t_k^2), \qquad
+  K_k(t) = C_k Q_t(t_k^2), \qquad
+  C_k = t_k \prod_{\substack{j \ge 2m \\ j \neq k}} (t_j^2 - t_k^2) \neq 0.
+\]
+Hence $P(t_k^2) = 0$ for all $2m \le k < p$. By Theorem~\ref{thm:equiv}(1), the
+$p - 2m$ values $t_{2m}^2, \dots, t_{p - 1}^2$ are pairwise distinct.
+\begin{itemize}
+\item If $p > 4m$, then $p - 2m > 2m \ge \deg P$, so $P = 0$. Comparing the
+  coefficient of $X^{2m}$ in $Q_s - \sigma Q_t = 0$ forces $\sigma = 1$ and
+  therefore $Q_s = Q_t$.
+\item If $p \ge 4m$ and $\sigma = 1$, then $m = 0$ is immediate, and for
+  $m \ge 1$ the leading $X^{2m}$ terms of the monic polynomials $Q_s$ and $Q_t$
+  cancel, so if $Q_s - Q_t \neq 0$ then $\natDeg(Q_s - Q_t) < 2m \le p - 2m$,
+  again impossible; thus $Q_s = Q_t$.
+\end{itemize}
+Finally, suppose $Q_s = Q_t$. For each even index $i < 2m$, $s_i^2$ is a root of
+$Q_s = Q_t$, so $s_i^2 = t_j^2$ for some $j < 2m$. Because $\Real(s_i) < 0$ and
+$\Real(t_j) < 0$, we cannot have $s_i = -t_j$, so $s_i = t_j$. Then
+$\Real(t_i) = \Real(s_i) = \Real(t_j)$ puts $i$ and $j$ in the same conjugate
+pair, while $\Imag(t_j) = \Imag(s_i) > 0$ forces $j$ to be even, hence $j = i$
+and $s_i = t_i$. Conjugation gives $s_{i + 1} = t_{i + 1}$, and equality on
+$i \ge 2m$ holds because those entries are real with shared real parts. Thus
+$s = t$, completing the proof of Theorem~\ref{thm:pos}. \qed
+
+\section{A one-parameter finite-dimensional implicit function
+lemma}\label{sec:ift}
+
+All three negative constructions (Theorems~\ref{thm:sixthree},
+\ref{thm:spectrum}, and~\ref{thm:alleven}) use a uniform one-parameter implicit
+function lemma that simultaneously tracks invertibility of the vertical Jacobian
+along the resulting curve.
+
+\begin{lemma}\label{lem:ift}
+Let $k \ge 0$, let $x_0 \in \R^k$, and let $F : \R \times \R^k \to \R^k$ be of
+class $C^1$ in a neighborhood of $(0, x_0)$ with $F(0, x_0) = 0$. If the
+vertical derivative $D_x F(0, x_0) : \R^k \to \R^k$ is injective, then there
+exists a function $g : \R \to \R^k$ with $g(0) = x_0$, continuous at $0$, such
+that for all $\varepsilon$ in a neighborhood of $0$ one has
+$F(\varepsilon, g(\varepsilon)) = 0$ and the vertical derivative
+$D_x F(\varepsilon, g(\varepsilon)) : \R^k \to \R^k$ is injective.
+\end{lemma}
+
+\begin{proof}
+Because $F$ is $C^1$ at $(0, x_0)$, it is strictly Fr\'echet differentiable at
+$(0, x_0)$ with total derivative $D(r, v) = r D_1 + D_2(v)$, where
+$D_2 = D_x F(0, x_0)$~\cite{KP13,Lan99}. Since $\R^k$ is finite-dimensional and
+$D_2$ is injective, $D_2$ is a linear automorphism of $\R^k$. The augmented map
+$\Phi(\varepsilon, x) = (\varepsilon, F(\varepsilon, x))$ satisfies
+$\Phi(0, x_0) = (0, 0)$ and is strictly Fr\'echet differentiable at $(0, x_0)$
+with invertible derivative $L(r, v) = (r, r D_1 + D_2(v))$, whose explicit
+inverse is $L^{-1}(r, w) = (r, D_2^{-1}(w - r D_1))$. By the inverse function
+theorem~\cite{KP13,Lan99}, $\Phi$ restricts to a local homeomorphism $\psi$ from
+an open neighborhood of $(0, x_0)$ onto an open neighborhood of $(0, 0)$.
+Setting $g(\varepsilon) = \pi_2(\psi^{-1}(\varepsilon, 0))$ gives $g(0) = x_0$,
+continuity of $g$ at $0$, and $\Phi(\psi^{-1}(\varepsilon, 0)) = (\varepsilon, 0)$
+near $0$, so $\pi_1(\psi^{-1}(\varepsilon, 0)) = \varepsilon$ and
+$F(\varepsilon, g(\varepsilon)) = 0$. Finally, since $F$ is $C^1$ at $(0, x_0)$,
+the function $p \mapsto \det D_x F(p)$ is continuous at $(0, x_0)$ and nonzero
+at $(0, x_0)$ (as $D_2$ is invertible), hence remains nonzero at
+$(\varepsilon, g(\varepsilon))$ for all $\varepsilon$ sufficiently close to $0$;
+consequently $D_x F(\varepsilon, g(\varepsilon))$ stays injective near $0$.
+\end{proof}
+
+\section{Universal prescribed-real-parts counterexamples at
+$(p, m) = (6, 3)$}\label{sec:sixthree}
+
+\subsection{Imaginary-axis reduction and the $m = 2$
+obstruction}\label{subsec:mtwo}
+
+Consider a purely conjugate-pair tuple $s \in \cA_{2m, m}$ with even entries
+$s_{2\ell} = a_\ell + \ii(b_\ell / \varepsilon)$ and odd entries
+$s_{2\ell + 1} = a_\ell - \ii(b_\ell / \varepsilon)$, where
+$a_0, \dots, a_{m - 1} < 0$ are fixed and pairwise distinct,
+$b_0, \dots, b_{m - 1} > 0$, and $\varepsilon > 0$ is small. Rescaling by
+$\varepsilon$ replaces $s_{2\ell}$ with $\varepsilon a_\ell + \ii b_\ell$ and
+multiplies $K_{2\ell}$ by $\varepsilon^{4m - 1}$ because $K_i$ is homogeneous of
+degree $2p - 1 = 4m - 1$. For the self-conjugate factor and each cross-pair
+factor ($j \neq \ell$) of $z_\ell = \varepsilon a_\ell + \ii b_\ell$, direct
+expansion gives
+\[
+  z_\ell (\overline{z_\ell}^2 - z_\ell^2)
+    = 4 \varepsilon a_\ell b_\ell (b_\ell - \ii \varepsilon a_\ell), \qquad
+  (z_j^2 - z_\ell^2)(\overline{z_j}^2 - z_\ell^2)
+    = P_{\ell j}(\varepsilon) - \ii \varepsilon a_\ell Q_{\ell j}(\varepsilon),
+\]
+where, setting
+$d_{\ell j}(\varepsilon) = b_\ell^2 - b_j^2 + \varepsilon^2 (a_j^2 - a_\ell^2)$,
+\[
+  P_{\ell j}(\varepsilon)
+    = d_{\ell j}(\varepsilon)^2
+      + 4 \varepsilon^2 (a_j^2 b_j^2 - a_\ell^2 b_\ell^2),
+  \qquad
+  Q_{\ell j}(\varepsilon) = 4 b_\ell \, d_{\ell j}(\varepsilon).
+\]
+As $\varepsilon \to 0^+$, one has
+$K_{2\ell}(z) = 4 \varepsilon a_\ell \bigl(\Phi_\ell(b) - \ii \varepsilon a_\ell
+\Phi_\ell(b) \Psi_\ell(b) + O(\varepsilon^2)\bigr)$ with
+\begin{equation}\label{eq:PhiPsi}
+  \begin{aligned}
+    \Phi_\ell(b) &= b_\ell^2 \prod_{j \neq \ell} (b_\ell^2 - b_j^2)^2, \\
+    \Psi_\ell(b) &= \frac{1}{b_\ell}\left(1
+        + \sum_{j \neq \ell} \frac{4 b_\ell^2}{b_\ell^2 - b_j^2}\right)
+      = \frac{\partial}{\partial b_\ell}\left(\sum_{k = 0}^{m - 1} \log b_k
+        + 2 \sum_{0 \le j < k < m} \log |b_j^2 - b_k^2|\right).
+  \end{aligned}
+\end{equation}
+Dividing the real part of $K_{2\ell}(z) - \sigma K_{2\ell}(z')$ by
+$4 \varepsilon a_\ell$ and the imaginary part by $-4 \varepsilon^2 a_\ell^2$
+removes the real parts $a_0, \dots, a_{m - 1}$ completely from the
+$\varepsilon = 0$ limiting system:
+\begin{equation}\label{eq:limsys}
+  \Phi_\ell(b) = \sigma \, \Phi_\ell(b'), \qquad
+  \Psi_\ell(b) = \Psi_\ell(b') \qquad (0 \le \ell < m),
+\end{equation}
+in which $\Psi_\ell$ is the gradient of a one-dimensional Stieltjes logarithmic
+interaction potential~\cite{Sti85}. Before constructing the $m = 3$ solution, we
+verify that $m = 2$ has none.
+
+\begin{proposition}\label{prop:mtwo}
+If $b_0, b_1, b'_0, b'_1, \sigma > 0$ with $b_0 \neq b_1$ and $b'_0 \neq b'_1$
+satisfy $\Phi_\ell(b) = \sigma \Phi_\ell(b')$ and $\Psi_\ell(b) = \Psi_\ell(b')$
+for $\ell \in \{0, 1\}$, then $(b_0, b_1) = (b'_0, b'_1)$.
+\end{proposition}
+
+\begin{proof}
+Since $(b_0^2 - b_1^2)^2 = (b_1^2 - b_0^2)^2 \neq 0$ and similarly for $b'$,
+dividing $\Phi_0(b) = \sigma \Phi_0(b')$ by $\Phi_1(b) = \sigma \Phi_1(b')$
+gives $b_0^2 / b_1^2 = {b'_0}^2 / {b'_1}^2$. Setting $r = b'_0 / b_0 > 0$,
+positivity gives $b'_0 = r b_0$ and $b'_1 = r b_1$. Then
+$\Psi_\ell(b') = r^{-1} \Psi_\ell(b)$, so $\Psi_\ell(b) = \Psi_\ell(b')$ becomes
+$(r - 1)(5 b_0^2 - b_1^2) = 0$ and $(r - 1)(5 b_1^2 - b_0^2) = 0$. If
+$r \neq 1$, then $b_1^2 = 5 b_0^2$ and $b_0^2 = 5 b_1^2$, so $24 b_0^2 = 0$,
+contradicting $b_0 > 0$. Thus $r = 1$ and $(b_0, b_1) = (b'_0, b'_1)$.
+\end{proof}
+
+\subsection{The closed-form $m = 3$ equilibrium and proof of
+Theorem~\ref{thm:sixthree}}\label{subsec:eqm3}
+
+Fix any triple $a = (a_0, a_1, a_2)$ of pairwise distinct negative real numbers.
+For $m = 3$, let $\{\ell, j_1, j_2\} = \{0, 1, 2\}$ and define the polynomial
+quantities
+\begin{align*}
+  R_\ell(a, b, \varepsilon) &= b_\ell \Bigl(b_\ell \bigl(P_{\ell j_1} P_{\ell j_2}
+    - \varepsilon^2 a_\ell^2 Q_{\ell j_1} Q_{\ell j_2}\bigr)
+    - \varepsilon^2 a_\ell^2 \bigl(P_{\ell j_1} Q_{\ell j_2}
+      + P_{\ell j_2} Q_{\ell j_1}\bigr)\Bigr), \\
+  I_\ell(a, b, \varepsilon) &= b_\ell \Bigl(P_{\ell j_1} P_{\ell j_2}
+    - \varepsilon^2 a_\ell^2 Q_{\ell j_1} Q_{\ell j_2}
+    + b_\ell \bigl(P_{\ell j_1} Q_{\ell j_2}
+      + P_{\ell j_2} Q_{\ell j_1}\bigr)\Bigr).
+\end{align*}
+When $s \in \cA_{6, 3}$ has pair real parts $a$ and pair imaginary parts
+$b / \varepsilon$ ($\varepsilon > 0$), homogeneity and the pairwise expansion
+above yield the exact identity
+\[
+  K_{2\ell}(s) = 4 a_\ell \varepsilon^{-10} R_\ell(a, b, \varepsilon)
+    - 4 \ii a_\ell^2 \varepsilon^{-9} I_\ell(a, b, \varepsilon)
+  \qquad (\ell = 0, 1, 2).
+\]
+Fixing the projective gauge $b_0 = 1$ and assembling the six unknowns into
+$x = (b_1, b_2, b'_0, b'_1, b'_2, \sigma) \in \R^6$, define the smooth
+polynomial map $F_a : \R \times \R^6 \to \R^6$ by
+\[
+  F_a(\varepsilon, x) = \begin{pmatrix}
+    \bigl(R_\ell(a, b, \varepsilon)
+      - \sigma R_\ell(a, b', \varepsilon)\bigr)_{\ell = 0, 1, 2} \\[4pt]
+    \bigl(I_\ell(a, b, \varepsilon)
+      - \sigma I_\ell(a, b', \varepsilon)\bigr)_{\ell = 0, 1, 2}
+  \end{pmatrix},
+  \qquad b = (1, b_1, b_2), \quad b' = (b'_0, b'_1, b'_2).
+\]
+At $\varepsilon = 0$, $R_\ell(a, b, 0) = \phi(b_\ell, b_{j_1}, b_{j_2})$ and
+$I_\ell(a, b, 0) = \chi(b_\ell, b_{j_1}, b_{j_2})$, where
+\begin{align*}
+  \phi(u, v, w) &= u^2 (u^2 - v^2)^2 (u^2 - w^2)^2, \\
+  \chi(u, v, w) &= u (u^2 - v^2)(u^2 - w^2)
+    \bigl((u^2 - v^2)(u^2 - w^2) + 4 u^2 (u^2 - w^2) + 4 u^2 (u^2 - v^2)\bigr).
+\end{align*}
+
+Seek a transposition equilibrium at $\sigma = 1$ with $b_* = (1, \beta_1, \beta_2)$
+and $b'_* = (1, \beta_2, \beta_1)$, where $1 > \beta_1 > \beta_2 > 0$. Symmetry
+in $(v, w)$ satisfies the $\ell = 0$ equations automatically. Equality
+$\phi(\beta_1, 1, \beta_2) = \phi(\beta_2, 1, \beta_1)$ requires
+$\beta_1 (1 - \beta_1^2) = \beta_2 (1 - \beta_2^2)$, i.e.,
+$\beta_1^2 + \beta_1 \beta_2 + \beta_2^2 = 1$, and equality
+$\Psi_1(b_*) = \Psi_2(b_*)$ then simplifies to
+$5(\beta_1 - \beta_2)^2 = 4 \beta_1 \beta_2$, giving the unique solution
+$(\beta_1 + \beta_2)^2 = 24 / 19$ and $(\beta_1 - \beta_2)^2 = 4 / 19$, namely
+\begin{equation}\label{eq:betas}
+  \beta_1 = \frac{\sqrt{6} + 1}{\sqrt{19}}, \quad
+  \beta_2 = \frac{\sqrt{6} - 1}{\sqrt{19}}, \quad
+  \beta_1^2 = \frac{7 + 2\sqrt{6}}{19}, \quad
+  \beta_2^2 = \frac{7 - 2\sqrt{6}}{19}, \quad
+  \beta_1 \beta_2 = \frac{5}{19}.
+\end{equation}
+Direct substitution into $\phi$ and $\chi$ confirms
+\begin{align*}
+  \phi(1, \beta_1, \beta_2) &= \phi(1, \beta_2, \beta_1)
+    = \frac{14400}{130321}, &
+  \phi(\beta_1, 1, \beta_2) &= \phi(\beta_2, 1, \beta_1)
+    = \frac{57600}{2476099}, \\
+  \chi(1, \beta_1, \beta_2) &= \chi(1, \beta_2, \beta_1)
+    = \frac{233280}{130321}, &
+  \chi(\beta_1, 1, \beta_2) &= \chi(\beta_2, 1, \beta_1)
+    = -\frac{5760}{2476099}\sqrt{114},
+\end{align*}
+with $\Psi_0(b_*) = 81 / 5$ and $\Psi_1(b_*) = \Psi_2(b_*) = -\sqrt{114} / 10$
+(noting $19^4 = 130321$ and $19^5 = 2476099$). Hence $F_a(0, x_*) = 0$ at
+$x_* = (\beta_1, \beta_2, 1, \beta_2, \beta_1, 1)$.
+
+To prove injectivity of $D_x F_a(0, x_*)$, let
+$v = (\delta b_1, \delta b_2, \delta b'_0, \delta b'_1, \delta b'_2,
+\delta\sigma) \in \ker D_x F_a(0, x_*)$, with $\delta b_0 = 0$. Dividing the
+$\ell$-th equation of the first triple by $\phi_\ell$ and subtracting
+$\Psi_\ell$ times that normalized equation from $\phi_\ell^{-1}$ times the
+$\ell$-th equation of the second triple yields the normalized linear system
+\[
+  \sum_{k = 0}^{2} A_{\ell k} \, \delta b_k
+    - \sum_{k = 0}^{2} A_{\pi(\ell), \pi(k)} \, \delta b'_k
+    - \delta\sigma = 0, \qquad
+  \sum_{k = 0}^{2} B_{\ell k} \, \delta b_k
+    - \sum_{k = 0}^{2} B_{\pi(\ell), \pi(k)} \, \delta b'_k = 0
+  \qquad (\ell = 0, 1, 2),
+\]
+where $\pi = (1\; 2)$ is the transposition of $\{1, 2\}$ and the matrices
+$A_{\ell k} = \partial_{b_k} \log \Phi_\ell(b_*)$ and
+$B_{\ell k} = \partial_{b_k} \Psi_\ell(b_*)$ (with $B$ symmetric, as the Hessian
+of the logarithmic potential) evaluate in $\Q(\sqrt{6}, \sqrt{19})$ to
+\begin{align*}
+  A &= \begin{pmatrix}
+    \frac{86}{5}
+      & -\frac{4}{5}\sqrt{19} - \frac{7}{15}\sqrt{114}
+      & \frac{4}{5}\sqrt{19} - \frac{7}{15}\sqrt{114} \\[4pt]
+    \frac{38}{5} + \frac{19}{15}\sqrt{6}
+      & -\frac{1}{5}\sqrt{19} + \frac{1}{10}\sqrt{114}
+      & -\sqrt{19} + \frac{1}{6}\sqrt{114} \\[4pt]
+    \frac{38}{5} - \frac{19}{15}\sqrt{6}
+      & \sqrt{19} + \frac{1}{6}\sqrt{114}
+      & \frac{1}{5}\sqrt{19} + \frac{1}{10}\sqrt{114}
+  \end{pmatrix}, \\[6pt]
+  B &= \begin{pmatrix}
+    -\frac{3989}{75}
+      & \frac{361}{75}\sqrt{19} + \frac{57}{25}\sqrt{114}
+      & -\frac{361}{75}\sqrt{19} + \frac{57}{25}\sqrt{114} \\[4pt]
+    \frac{361}{75}\sqrt{19} + \frac{57}{25}\sqrt{114}
+      & -\frac{12749}{300} - \frac{171}{25}\sqrt{6}
+      & \frac{95}{12} \\[4pt]
+    -\frac{361}{75}\sqrt{19} + \frac{57}{25}\sqrt{114}
+      & \frac{95}{12}
+      & -\frac{12749}{300} + \frac{171}{25}\sqrt{6}
+  \end{pmatrix}.
+\end{align*}
+Introduce the $\pi$-anti-invariant differences $p_0 = -\delta b'_0$,
+$p_1 = \delta b_1 - \delta b'_2$, and $p_2 = \delta b_2 - \delta b'_1$. Taking
+twice the $\ell = 0$ $A$-equation minus the sum of the $\ell = 1, 2$
+$A$-equations eliminates $\delta\sigma$ and closes on $(p_0, p_1, p_2)$, as do
+the $\ell = 0$ $B$-equation and the sum of the $\ell = 1, 2$ $B$-equations (the
+resulting $3 \times 3$ matrix has determinant $\frac{138396}{125}\sqrt{19}$).
+Passing to the coordinates
+$(p_0, q_1, q_2) = \bigl(p_0, \sqrt{19}(p_1 - p_2), \sqrt{114}(p_1 + p_2)\bigr)$
+and multiplying the third equation by $\sqrt{114}$ produces the rational
+homogeneous system
+\[
+  \begin{pmatrix}
+    \frac{96}{5} & -\frac{12}{5} & -\frac{6}{5} \\[4pt]
+    -\frac{3989}{75} & \frac{361}{75} & \frac{57}{25} \\[4pt]
+    \frac{12996}{25} & -\frac{1026}{25} & -\frac{1729}{50}
+  \end{pmatrix}
+  \begin{pmatrix} p_0 \\ q_1 \\ q_2 \end{pmatrix} = 0,
+\]
+whose determinant is $69198 / 125 \neq 0$. Hence $p_0 = q_1 = q_2 = 0$, so
+$\delta b'_0 = 0$, $\delta b'_2 = \delta b_1$, $\delta b'_1 = \delta b_2$, and
+then $\delta\sigma = 0$ from the $\ell = 0$ $A$-equation. Substituting these
+relations into the $\ell = 1$ $A$- and $B$-equations leaves the $2 \times 2$
+system $(A_{11} - A_{21})\,\delta b_1 + (A_{12} - A_{22})\,\delta b_2 = 0$,
+$(B_{11} - B_{21})\,\delta b_1 + (B_{12} - B_{22})\,\delta b_2 = 0$ of
+determinant $-\frac{2888}{25}\sqrt{19}$ (so the full normalized $6 \times 6$
+Jacobian has exact determinant
+$\frac{138396}{125}\sqrt{19} \cdot \frac{2888}{25}\sqrt{19} =
+\frac{7594065312}{3125} = \frac{2^5 \cdot 3 \cdot 19^4 \cdot 607}{5^5} \neq 0$).
+In the coordinates
+$(r_1, r_2) = \bigl(\sqrt{19}(\delta b_1 + \delta b_2),
+\sqrt{114}(\delta b_1 - \delta b_2)\bigr)$, after multiplying the second
+equation by $\sqrt{114}$, this becomes the rational system
+\[
+  -\frac{6}{5} r_1 - \frac{1}{15} r_2 = 0, \qquad
+  -\frac{1026}{25} r_1 - \frac{3781}{75} r_2 = 0,
+\]
+of determinant $1444 / 25 \neq 0$, yielding $r_1 = r_2 = 0$ and thus
+$\delta b_1 = \delta b_2 = 0$. Therefore $v = 0$ and $D_x F_a(0, x_*)$ is
+injective.
+
+Applying Lemma~\ref{lem:ift} to $F_a$ at $(0, x_*)$ yields a curve
+$g(\varepsilon) = (b_1(\varepsilon), b_2(\varepsilon), b'_0(\varepsilon),
+b'_1(\varepsilon), b'_2(\varepsilon), \sigma(\varepsilon))$ continuous at $0$
+with $g(0) = x_*$ and $F_a(\varepsilon, g(\varepsilon)) = 0$ near $0$. Since
+$\beta_1 > \beta_2 > 0$ and $1 > 0$, there exists $\varepsilon_0 > 0$ such that
+on $(0, \varepsilon_0)$ all six coordinates of $g(\varepsilon)$ are strictly
+positive and $b'_1(\varepsilon) < b_1(\varepsilon)$. Defining $S(\varepsilon)$
+and $T(\varepsilon)$ in $\cA_{6, 3}$ with pair real parts $a$ and pair imaginary
+parts $(1/\varepsilon, b_1(\varepsilon)/\varepsilon,
+b_2(\varepsilon)/\varepsilon)$ and $(b'_0(\varepsilon)/\varepsilon,
+b'_1(\varepsilon)/\varepsilon, b'_2(\varepsilon)/\varepsilon)$ gives
+$S(\varepsilon) \neq T(\varepsilon)$,
+$K_{2\ell}(S(\varepsilon)) = \sigma(\varepsilon) K_{2\ell}(T(\varepsilon))$ for
+$\ell = 0, 1, 2$ (since $a_\ell < 0$ and $\varepsilon > 0$), and hence for all
+$0 \le i < 6$ by conjugate symmetry, together with
+$Q_{S(\varepsilon), T(\varepsilon)}(X) = \sigma(\varepsilon)^{-1}$ by
+Theorem~\ref{thm:equiv}(2) and all claimed limits as $\varepsilon \to 0^+$. This
+proves Theorem~\ref{thm:sixthree}. \qed
+
+\section{Complete positive non-unit ratio spectrum at
+$(p, m) = (6, 3)$}\label{sec:spectrum}
+
+To attain arbitrary non-unit positive ratios
+$\sigma \in (0, 1) \cup (1, \infty)$ at $(p, m) = (6, 3)$, and simultaneously
+produce transversal counterexamples with small $\sigma$ to seed the induction in
+Section~\ref{sec:induction}, we introduce a multi-scale dual-pair degeneration
+and formulate the notion of $\sigma$-regularity.
+
+\begin{definition}\label{def:sigreg}
+For $m \ge 1$ and $\sigma \in \R$, say that $(m, \sigma)$ is
+\emph{$\sigma$-regular} if there exist $C^1$ maps $a, b, b' : U \to \R^m$ on a
+neighborhood $U \subseteq \R^{2m}$ of $0$ such that:
+\begin{enumerate}
+\item $a(0)_0, \dots, a(0)_{m - 1} < 0$ are pairwise distinct;
+\item $b(0)_\ell > 0$ and $b'(0)_\ell > 0$ for all $0 \le \ell < m$, with
+  $b(0) \neq b'(0)$; and
+\item denoting by $s(y), t(y) \in \C^{2m}$ the conjugate-pair tuples built from
+  $(a(y), b(y))$ and $(a(y), b'(y))$, the residual map $\cR : U \to \R^{2m}$
+  listing $\Real(K_{2\ell}(s(y)) - \sigma K_{2\ell}(t(y)))$ and
+  $\Imag(K_{2\ell}(s(y)) - \sigma K_{2\ell}(t(y)))$ for $0 \le \ell < m$
+  satisfies $\cR(0) = 0$ and has injective Fr\'echet derivative $D\cR(0)$.
+\end{enumerate}
+\end{definition}
+
+In particular, whenever $(m, \sigma)$ is $\sigma$-regular, $(s(0), t(0))$ is a
+counterexample in $\cA_{2m, m}$ with ratio $\sigma$.
+
+\begin{proposition}\label{prop:reg3}
+For every $\sigma \in (0, 1)$, the pair $(3, \sigma)$ is $\sigma$-regular.
+\end{proposition}
+
+\begin{proof}
+Set $\rho = \sigma^{1/8} \in (0, 1)$, so $\sigma = \rho^8$ and
+$\kappa = \rho^{-1} > 1$. For $\varepsilon > 0$ with $q = \varepsilon^2$ and six
+real parameters $x = (d, b_2, w, t_1, \nu, u)$, define the pair real and
+imaginary parts
+\[
+  a = \bigl(-1,\, -\varepsilon^4,\, -u\varepsilon\bigr), \qquad
+  b = \left(\frac{\nu \rho}{q},\, \frac{\nu \rho}{q} + d,\, b_2\right), \qquad
+  b' = \left(\frac{1}{q},\, t_1,\, \frac{1}{q} + w\right),
+\]
+and let $s, t \in \C^6$ be the corresponding conjugate-pair tuples. In $s$,
+pairs $0$ and $1$ both have large imaginary part $\nu \rho \varepsilon^{-2}$
+separated by $O(1)$ shift $d$ while pair $2$ sits at height $b_2 = O(1)$; in
+$t$, pairs $0$ and $2$ have large imaginary part $\varepsilon^{-2}$ separated by
+$O(1)$ shift $w$ while pair $1$ sits at height $t_1 = O(1)$. The asymmetric
+ratio $\rho$ between the two large scales creates the factor $\rho^8 = \sigma$
+in all six components.
+
+Expanding the three even residuals $K_{2\ell}(s) - \sigma K_{2\ell}(t)$ via
+Section~\ref{subsec:mtwo} gives exact factorizations
+\begin{align*}
+  K_0(s) - \sigma K_0(t) &= \frac{16 \sigma}{\varepsilon^{16}}
+    \bigl(f_0(q, x) + \ii f_1(q, x)\bigr), \\
+  K_2(s) - \sigma K_2(t) &= \frac{16 \sigma}{\varepsilon^{12}} f_2(q, x)
+    + \ii \frac{16 \sigma}{\varepsilon^8} f_3(q, x), \\
+  K_4(s) - \sigma K_4(t) &= \frac{16 \sigma u}{\varepsilon^{15}} f_4(q, x)
+    + \ii \frac{16 \sigma u^2}{\varepsilon^{14}} f_5(q, x),
+\end{align*}
+where every $f_i(q, x)$ ($0 \le i \le 5$) is a polynomial in
+$(q, d, b_2, w, t_1, \nu, u, \kappa)$ (in $q = \varepsilon^2$ alone, with no odd
+powers of $\varepsilon$). Writing $f_i(q, x) = f_i^{(0)}(x) + q \, f_i^{(1)}(q, x)$
+with polynomial $f_i^{(0)}$ and $f_i^{(1)}$, the leading $q = 0$ components are
+independent of both $u$ and $\kappa$:
+\begin{align*}
+  f_0^{(0)}(x) &= \nu^8 (1 - d^2) - (1 - w^2), &
+  f_1^{(0)}(x) &= 2(\nu^8 d - w), \\
+  f_2^{(0)}(x) &= -\nu^8 (1 + d^2) + \tfrac{1}{4} t_1^2, &
+  f_3^{(0)}(x) &= -2 \nu^8 d + \tfrac{1}{4} t_1, \\
+  f_4^{(0)}(x) &= -\tfrac{1}{4} \nu^8 b_2^2 + (1 + w^2), &
+  f_5^{(0)}(x) &= -\tfrac{1}{4} \nu^8 b_2 + 2 w.
+\end{align*}
+Although these are six equations in the five unknowns $(d, b_2, w, t_1, \nu)$,
+they obey an exact global polynomial syzygy. Setting $n = \nu^8$, define for any
+$y = (y_0, \dots, y_5) \in \R^6$ the linear functional
+\begin{align*}
+  \cS_x(y)
+    &= \Bigl(y_2 - y_3 (t_1 + 8 n d) + n y_4 - y_5 (n b_2 + 8 w)
+        - \bigl(8 - \tfrac{1}{2} n\bigr) y_1 (w + n d)\Bigr)(1 + n d^2) \\
+    &\quad - n (n + 1) d^2 \bigl(y_0 + \tfrac{1}{2} y_1 (w + n d)\bigr).
+\end{align*}
+Direct expansion verifies the polynomial identity
+$\cS_x\bigl(f^{(0)}(x)\bigr) = 0$ for all $x \in \R^6$: indeed,
+$f_2^{(0)} - f_3^{(0)}(t_1 + 8 n d) = -n(1 + d^2) + 16 n^2 d^2$ and
+$n f_4^{(0)} - f_5^{(0)}(n b_2 + 8 w) = n(1 + w^2) - 16 w^2$, whose sum combines
+with $\frac{1}{2} f_1^{(0)}(w + n d) = n^2 d^2 - w^2$ to yield
+$n(n + 1) d^2 (n - 1)$, matching
+$f_0^{(0)} + \frac{1}{2} f_1^{(0)}(w + n d) = (n - 1)(1 + n d^2)$. By linearity
+of $\cS_x$, we obtain for all $(q, x) \in \R \times \R^6$ the singularity-free
+identity
+\begin{equation}\label{eq:syzygy}
+  \cS_x\bigl(f(q, x)\bigr) = q \, H_5(q, x), \qquad
+  H_5(q, x) = \cS_x\bigl(f^{(1)}(q, x)\bigr),
+\end{equation}
+where $H_5$ is a polynomial in $(q, x)$.
+
+Define $M_\kappa : \R \times \R^6 \to \R^6$ by setting
+$M_\kappa(q, x) = \bigl(f_0(q, x), \dots, f_4(q, x), H_5(q, x)\bigr)$. Setting
+$\nu = 1$ in $f_0^{(0)} = \dots = f_5^{(0)} = 0$ gives $d = w$,
+$t_1 = b_2 = 8 d$, and $1 + d^2 = 16 d^2$, so $d_* = w_* = 1 / \sqrt{15}$ and
+$b_{2, *} = t_{1, *} = 8 / \sqrt{15}$. Evaluating $H_5(0, x)$ along the
+fiber $x(u) = (d_*, b_{2, *}, w_*, t_{1, *}, 1, u) =
+(1/\sqrt{15}, 8/\sqrt{15}, 1/\sqrt{15}, 8/\sqrt{15}, 1, u)$ yields
+\[
+  H_5(0, x(u)) = -\frac{6}{5} u^2 + \frac{768}{25 \sqrt{15}}(\kappa - 1).
+\]
+Since $\kappa = \rho^{-1} > 1$, the choice
+\[
+  u_* = \sqrt{\frac{128}{5 \sqrt{15}}\left(\frac{1}{\rho} - 1\right)} > 0
+\]
+makes $x_* = x(u_*)$ an exact zero of $M_\kappa(0, \cdot)$.
+
+Moreover, $D_x M_\kappa(0, x_*)$ is injective: if
+$v = (\delta d, \delta b_2, \delta w, \delta t_1, \delta\nu, \delta u) \in
+\ker D_x M_\kappa(0, x_*)$, the first five rows depend only on the first five
+coordinates and read
+\begin{align*}
+  \tfrac{112}{15}\,\delta\nu - \tfrac{2}{\sqrt{15}}\,\delta d
+    + \tfrac{2}{\sqrt{15}}\,\delta w &= 0, \\
+  \tfrac{16}{\sqrt{15}}\,\delta\nu + 2\,\delta d - 2\,\delta w &= 0, \\
+  -\tfrac{128}{15}\,\delta\nu - \tfrac{2}{\sqrt{15}}\,\delta d
+    + \tfrac{4}{\sqrt{15}}\,\delta t_1 &= 0, \\
+  -\tfrac{16}{\sqrt{15}}\,\delta\nu - 2\,\delta d + \tfrac{1}{4}\,\delta t_1
+    &= 0, \\
+  -\tfrac{128}{15}\,\delta\nu - \tfrac{4}{\sqrt{15}}\,\delta b_2
+    + \tfrac{2}{\sqrt{15}}\,\delta w &= 0.
+\end{align*}
+Adding $1/\sqrt{15}$ times the second equation to the first gives
+$\frac{128}{15}\,\delta\nu = 0$, so $\delta\nu = 0$. The second and fourth
+equations then give $\delta w = \delta d$ and $\delta t_1 = 8\,\delta d$;
+substituting into the third gives $\frac{30}{\sqrt{15}}\,\delta d = 0$, so
+$\delta d = \delta w = \delta t_1 = 0$; the fifth gives
+$-\frac{4}{\sqrt{15}}\,\delta b_2 = 0$, so $\delta b_2 = 0$. With the first five
+components of $v$ zero, the sixth row reduces to
+$\left.\frac{\dd}{\dd u}\right|_{u = u_*} H_5(0, x(u)) \, \delta u =
+-\frac{12}{5} u_* \, \delta u = 0$, forcing $\delta u = 0$ because $u_* > 0$.
+
+Applying Lemma~\ref{lem:ift} to $M_\kappa$ at $(0, x_*)$ gives a curve $x(q)$
+continuous at $0$ with $x(0) = x_*$, $M_\kappa(q, x(q)) = 0$, and
+$D_x M_\kappa(q, x(q))$ injective for small $q$. Choose $\varepsilon > 0$ small
+enough that at $q = \varepsilon^2$ all six coordinates of $x(q)$ are strictly
+positive, $\nu(q) \rho < 1$, and $\varepsilon^4 < u(q) \varepsilon < 1$
+(possible since $u(q) \to u_* > 0$). Then the three real parts
+$-1 < -u(q) \varepsilon < -\varepsilon^4 < 0$ are negative and pairwise distinct,
+the imaginary parts in $b$ and $b'$ are strictly positive, and
+$b_0 = \nu(q) \rho / q < 1 / q = b'_0$ gives $b \neq b'$. Since
+$f_0 = \dots = f_4 = 0$ and $H_5 = 0$ at $(q, x(q))$, \eqref{eq:syzygy} yields
+\[
+  -f_5(q, x(q)) \bigl(\nu(q)^8 b_2(q) + 8 w(q)\bigr)
+    \bigl(1 + \nu(q)^8 d(q)^2\bigr) = 0,
+\]
+and both parenthesized factors are strictly positive, so $f_5(q, x(q)) = 0$ as
+well. Hence all three even residuals $K_{2\ell}(s) - \sigma K_{2\ell}(t)$ vanish.
+
+Finally, keeping $\varepsilon$ (and $q = \varepsilon^2$) fixed and parametrizing
+$x = x(q) + y$ for $y \in \R^6$ near $0$, each $f_i(q, x(q) + y)$ is the
+quotient of the $i$-th component of the residual $\cR(y)$ by a smooth strictly
+positive factor (constant for $i \le 3$, and proportional to $u(q) + y_5$ and
+$(u(q) + y_5)^2$ for $i = 4, 5$), while
+$M_\kappa(q, x(q) + y) =
+\bigl(f_0, \dots, f_4, q^{-1} \cS_{x(q) + y}(f)\bigr)$. Because
+$f(q, x(q)) = 0$, if $D\cR(0)(v) = 0$ then every directional derivative
+$\left.\frac{\dd}{\dd\tau}\right|_{\tau = 0} f_i(q, x(q) + \tau v)$ vanishes,
+whence by the product rule $D_x M_\kappa(q, x(q))(v) = 0$ and therefore $v = 0$
+by injectivity of $D_x M_\kappa(q, x(q))$. Thus $(3, \sigma)$ is
+$\sigma$-regular.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:spectrum}]
+For $0 < \sigma < 1$, Proposition~\ref{prop:reg3} yields distinct
+$s, t \in \cA_{6, 3}$ with shared real parts and $K_i(s) = \sigma K_i(t)$ for
+all $i$. For $\sigma > 1$, apply Proposition~\ref{prop:reg3} to
+$\sigma^{-1} \in (0, 1)$ and interchange $s$ and $t$. The constant-numerator
+statement for $c \in (0, 1) \cup (1, \infty)$ follows from
+Theorem~\ref{thm:equiv}(2) with $\sigma = c^{-1}$.
+\end{proof}
+
+\section{Trigonometric cone-at-infinity induction for all
+$m \ge 3$}\label{sec:induction}
+
+To pass from $(2m, m)$ to $(2m + 2, m + 1)$, we append a single conjugate pair
+along two distinct rays in the second quadrant at large distance
+$\eta^{-1} \to \infty$,
+$z(\theta) = -1 + \ii\tan\theta = -(\cos\theta)^{-1} \ee^{-\ii\theta}$ and
+$z(\theta') = -1 + \ii\tan\theta'$, with common real part $-\eta^{-1}$. For
+$m \ge 3$, put
+\begin{equation}\label{eq:hm}
+  \delta_m = \frac{2\pi}{4m + 1}, \qquad
+  h_m(\theta) = \frac{\sin\theta}{\sin(\theta + \delta_m)}
+    \left(\frac{\cos(\theta + \delta_m)}{\cos\theta}\right)^{4m - 2}.
+\end{equation}
+
+\begin{lemma}\label{lem:angle}
+For every integer $m \ge 3$ and every $\sigma_0 \in (0, 2^{-16}]$
+($2^{-16} = 1 / 65536$), there exists $\theta_0 \in (0, \pi / 4 - \delta_m)$
+such that $h_m(\theta_0) = \sigma_0$ and
+\begin{equation}\label{eq:transv}
+  (4m + 2) \sin\theta_0 \sin(\theta_0 + \delta_m)
+    < \cos\theta_0 \cos(\theta_0 + \delta_m).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $N = 4m + 1 \ge 13$ and $\theta_1 = 1 / (2N) \le 1 / 26$. Using
+$3.14 < \pi < 3.15$, we have
+$\theta_1 + \delta_m = (1 + 4\pi) / (2N) < 7 / N \le 7 / 13 < \pi / 4$. On the
+one hand, $\sin\theta_1 > \theta_1 - \theta_1^3 / 6 > \frac{3}{4}\theta_1 =
+3 / (8N)$ and $0 < \sin(\theta_1 + \delta_m) < \theta_1 + \delta_m < 7 / N$, so
+$\sin\theta_1 / \sin(\theta_1 + \delta_m) > 3 / 56$. On the other hand,
+$\cos\theta_1 \le 1$ and
+\[
+  \cos(\theta_1 + \delta_m)
+    \ge 1 - \frac{(\theta_1 + \delta_m)^2}{2}
+    \ge 1 - \frac{25}{N^2}.
+\]
+Since $0 \le x = 25 / N^2 \le 25 / 169 \le 1 / 2$, the elementary inequalities
+$\ee^{-2x} \le (1 + 2x)^{-1} \le 1 - x$ (as $(1 - x)(1 + 2x) = 1 + x - 2x^2 \ge
+1$) yield $\cos(\theta_1 + \delta_m) / \cos\theta_1 \ge \ee^{-50 / N^2}$, and
+since $4m - 2 \le N$ and $50 / N \le 50 / 13 < 4$,
+\[
+  \left(\frac{\cos(\theta_1 + \delta_m)}{\cos\theta_1}\right)^{4m - 2}
+    \ge \ee^{-(4m - 2) \cdot 50 / N^2}
+    \ge \ee^{-50 / N}
+    \ge \ee^{-4}
+    > 3^{-4} = \frac{1}{81}.
+\]
+Hence
+$h_m(\theta_1) > \frac{3}{56} \cdot \frac{1}{81} = \frac{1}{1512} >
+\frac{1}{65536} \ge \sigma_0$. As $h_m$ is continuous on $[0, \theta_1]$ with
+$h_m(0) = 0 < \sigma_0$, the intermediate value theorem provides
+$\theta_0 \in (0, \theta_1]$ with $h_m(\theta_0) = \sigma_0$. Then
+$0 < \theta_0 < \theta_0 + \delta_m \le \theta_1 + \delta_m < \pi / 4$, so
+$\cos\theta_0 \cos(\theta_0 + \delta_m) > (\sqrt{2}/2)^2 = 1 / 2$, whereas
+\[
+  (4m + 2) \sin\theta_0 \sin(\theta_0 + \delta_m)
+    < (N + 1) \cdot \frac{1}{2N} \cdot \frac{7}{N}
+    = \frac{7(N + 1)}{2 N^2}
+    < \frac{1}{3}
+\]
+for all $N \ge 13$ (as $21(N + 1) < 2 N^2$).
+\end{proof}
+
+\begin{proposition}\label{prop:step}
+If $m \ge 3$ and $(m, \sigma_0)$ is $\sigma_0$-regular with
+$0 < \sigma_0 \le 2^{-16}$, then there exists $\sigma_1 \in (0, \sigma_0)$ such
+that $(m + 1, \sigma_1)$ is $\sigma_1$-regular.
+\end{proposition}
+
+\begin{proof}
+Let $(a_0(y), b_0(y), b'_0(y))$ witness $\sigma_0$-regularity of
+$(m, \sigma_0)$, with corresponding conjugate-pair tuples
+$s(y), t(y) \in \C^{2m}$. Choose $\theta_0$ as in Lemma~\ref{lem:angle}, put
+$\theta'_0 = \theta_0 + \delta_m \in (\theta_0, \pi / 4)$, and fix
+\[
+  \sigma_1 = \sigma_0 \left(\frac{\cos\theta'_0}{\cos\theta_0}\right)^4
+    \in (0, \sigma_0),
+\]
+using $0 < \cos\theta'_0 < \cos\theta_0$. For $\eta \in \R$ and
+$w = (y, \theta, \theta') \in \R^{2m} \times \R^2 = \R^{2(m + 1)}$, set
+$z(\theta) = -1 + \ii\tan\theta$ and define $m + 1$ complex functions
+$G_0, \dots, G_m$ by
+\begin{align*}
+  G_k(\eta, w) &= K_{2k}(s(y)) \bigl(z(\theta)^2 - \eta^2 s_{2k}(y)^2\bigr)
+      \bigl(\overline{z(\theta)}^2 - \eta^2 s_{2k}(y)^2\bigr) \\
+    &\quad - \sigma_1 K_{2k}(t(y))
+      \bigl(z(\theta')^2 - \eta^2 t_{2k}(y)^2\bigr)
+      \bigl(\overline{z(\theta')}^2 - \eta^2 t_{2k}(y)^2\bigr)
+      \qquad (0 \le k < m), \\
+  G_m(\eta, w) &= 4 \ii z(\theta) \tan\theta
+      \prod_{j = 0}^{2m - 1} \bigl(\eta^2 s_j(y)^2 - z(\theta)^2\bigr)
+    - 4 \ii \sigma_1 z(\theta') \tan\theta'
+      \prod_{j = 0}^{2m - 1} \bigl(\eta^2 t_j(y)^2 - z(\theta')^2\bigr).
+\end{align*}
+Let $G : \R \times \R^{2(m + 1)} \to \R^{2(m + 1)}$ be the real and imaginary
+coordinate representation of $(G_0, \dots, G_m)$, which is $C^1$ near $(0, w_0)$
+with $w_0 = (0, \theta_0, \theta'_0)$. Whenever $\eta > 0$, appending the
+$(m + 1)$-st conjugate pair with real part $-\eta^{-1}$ and imaginary parts
+$\eta^{-1} \tan\theta$ (for $S$) and $\eta^{-1} \tan\theta'$ (for $T$) produces
+residuals
+\[
+  K_{2k}(S) - \sigma_1 K_{2k}(T) = \eta^{-4} G_k(\eta, w) \quad (0 \le k < m),
+  \qquad
+  K_{2m}(S) - \sigma_1 K_{2m}(T) = \eta^{-(4m + 3)} G_m(\eta, w),
+\]
+since $\overline{z(\theta)}^2 - z(\theta)^2 = 4 \ii \tan\theta$.
+
+At $\eta = 0$, observe first that
+$z(\theta)^2 \overline{z(\theta)}^2 = (1 + \tan^2\theta)^2 = (\cos\theta)^{-4}$,
+so for $0 \le k < m$ the definition of $\sigma_1$ yields
+$\sigma_1 (\cos\theta'_0)^{-4} = \sigma_0 (\cos\theta_0)^{-4}$ and hence
+$G_k(0, w_0) = (\cos\theta_0)^{-4}
+\bigl(K_{2k}(s(0)) - \sigma_0 K_{2k}(t(0))\bigr) = 0$. For $k = m$, writing
+$z(\theta) = -(\cos\theta)^{-1} \ee^{-\ii\theta}$ and using
+$(-z(\theta)^2)^{2m} = z(\theta)^{4m}$ and $(-1)^{4m + 1} = -1$ gives
+\[
+  G_m(0, y, \theta, \theta')
+    = -4 \ii \bigl(\Phi(\theta) - \sigma_1 \Phi(\theta')\bigr), \qquad
+  \Phi(\theta) = R(\theta) \ee^{-\ii(4m + 1)\theta}, \qquad
+  R(\theta) = \frac{\sin\theta}{(\cos\theta)^{4m + 2}}.
+\]
+Because $(4m + 1)\theta'_0 = (4m + 1)\theta_0 + 2\pi$, the unit phases
+$\ee^{-\ii(4m + 1)\theta'_0}$ and $\ee^{-\ii(4m + 1)\theta_0}$ coincide, while
+\[
+  \frac{R(\theta_0)}{R(\theta'_0)}
+    = \frac{\sin\theta_0}{\sin\theta'_0}
+      \left(\frac{\cos\theta'_0}{\cos\theta_0}\right)^{4m + 2}
+    = h_m(\theta_0) \left(\frac{\cos\theta'_0}{\cos\theta_0}\right)^4
+    = \sigma_0 \left(\frac{\cos\theta'_0}{\cos\theta_0}\right)^4
+    = \sigma_1,
+\]
+so $G_m(0, w_0) = 0$ as well.
+
+To check injectivity of $D_w G(0, w_0)$, note that $G_m(0, y, \theta, \theta')$
+does not depend on $y$, making $D_w G(0, w_0)$ block upper-triangular. If
+$v = (\delta y, \delta\theta, \delta\theta') \in \ker D_w G(0, w_0)$,
+differentiating $\Phi(\theta) - \sigma_1 \Phi(\theta')$ and cancelling the
+nonzero factor $-4\ii \, \ee^{-\ii(4m + 1)\theta_0}$ gives
+\[
+  R'(\theta_0) \, \delta\theta - \sigma_1 R'(\theta'_0) \, \delta\theta' = 0,
+  \qquad
+  (4m + 1)\bigl(R(\theta_0) \, \delta\theta
+    - \sigma_1 R(\theta'_0) \, \delta\theta'\bigr) = 0.
+\]
+Using $R(\theta_0) = \sigma_1 R(\theta'_0) > 0$, the second equation yields
+$\delta\theta = \delta\theta'$, after which the first becomes
+\[
+  R(\theta_0)\left(\frac{R'(\theta_0)}{R(\theta_0)}
+    - \frac{R'(\theta'_0)}{R(\theta'_0)}\right) \delta\theta' = 0.
+\]
+Since $R'(\theta) / R(\theta) = \cot\theta + (4m + 2)\tan\theta$ and
+$\theta'_0 - \theta_0 = \delta_m$, angle subtraction gives
+\[
+  \frac{R'(\theta_0)}{R(\theta_0)} - \frac{R'(\theta'_0)}{R(\theta'_0)}
+    = \frac{\sin\delta_m \bigl(\cos\theta_0 \cos\theta'_0
+        - (4m + 2) \sin\theta_0 \sin\theta'_0\bigr)}
+      {\sin\theta_0 \sin\theta'_0 \cos\theta_0 \cos\theta'_0} > 0
+\]
+by~\eqref{eq:transv} and $\sin\delta_m > 0$. Thus
+$\delta\theta = \delta\theta' = 0$. With $\theta = \theta_0$ and
+$\theta' = \theta'_0$ fixed, the first $2m$ components of $G(0, w_0 + \tau v)$
+equal $(\cos\theta_0)^{-4}$ times the $m$-pair residual
+$\cR_0(\tau \, \delta y)$, so $D\cR_0(0)(\delta y) = 0$ and hence $\delta y = 0$
+by $\sigma_0$-regularity.
+
+Applying Lemma~\ref{lem:ift} to $G$ at $(0, w_0)$ yields a curve
+$w(\eta) = (y(\eta), \theta(\eta), \theta'(\eta))$ continuous at $0$ with
+$w(0) = w_0$, $G(\eta, w(\eta)) = 0$, and $D_w G(\eta, w(\eta))$ injective for
+small $\eta$. Choosing $\eta > 0$ small enough ensures that $a_0(y(\eta))$ has
+pairwise distinct negative entries satisfying $-\eta^{-1} < a_0(y(\eta))_\ell$
+for all $0 \le \ell < m$, $b_0(y(\eta))$ and $b'_0(y(\eta))$ stay strictly
+positive, $(a_0, b_0, b'_0)$ remain $C^1$ at $y(\eta)$, and
+$0 < \theta(\eta) < \theta'(\eta) < \pi / 2$, so
+$0 < \eta^{-1}\tan\theta(\eta) < \eta^{-1}\tan\theta'(\eta)$. Fixing this $\eta$
+and shifting $w = w(\eta) + u$ ($u \in \R^{2(m + 1)}$) defines a $C^1$
+$(m + 1)$-pair family whose residual equals $G(\eta, w(\eta) + u)$ multiplied
+coordinatewise by the positive constants $\eta^{-4}$ (first $2m$ coordinates)
+and $\eta^{-(4m + 3)}$ (last two coordinates), and therefore vanishes at $u = 0$
+with injective Fr\'echet derivative at $u = 0$. Hence $(m + 1, \sigma_1)$ is
+$\sigma_1$-regular.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alleven}]
+At the base case $m = 3$, Proposition~\ref{prop:reg3} shows that
+$(3, 2^{-16})$ is $2^{-16}$-regular. By induction using
+Proposition~\ref{prop:step} (since $0 < \sigma_1 < \sigma_0 \le 2^{-16}$
+preserves the upper bound $\sigma \le 2^{-16}$ at every step), for every integer
+$m \ge 3$ there exists $\sigma \in (0, 2^{-16}] \subset (0, 1)$ such that
+$(m, \sigma)$ is $\sigma$-regular. Taking the central fiber
+$(s, t) \in \cA_{2m, m}^2$ of a $\sigma$-regular family gives
+$\Real(s_i) = \Real(t_i)$ for all $i$, $s \neq t$, $K_i(s) = \sigma K_i(t)$ for
+all $i$, and $Q_{s, t}(X) = \sigma^{-1}$ by Theorem~\ref{thm:equiv}(2).
+Interchanging $s$ and $t$ produces a second counterexample in $\cA_{2m, m}$ with
+ratio $\sigma^{-1} > 1$ and constant substituted numerator
+$Q_{t, s}(X) = \sigma$.
+\end{proof}
+
+\begin{remark}\label{rem:open}
+Combining Theorems~\ref{thm:pos} and~\ref{thm:alleven} settles fixed-real-part
+projective injectivity of the inverse partial-fraction residue map along the
+purely complex-pair boundary $p = 2m$ for every $m \neq 2$: it holds for
+$m \in \{0, 1\}$ and fails for every $m \ge 3$. Proposition~\ref{prop:mtwo}
+shows that the imaginary-axis limiting mechanism produces no counterexample at
+$(p, m) = (4, 2)$, leaving the intermediate band $2m < p \le 4m$ for $m \ge 3$,
+together with the low-rank case $m = 2$ ($4 \le p \le 8$), as natural targets
+for further classification of the real projective fibers of $K$.
+\end{remark}
+
+\section{Formal verification in Lean 4}\label{sec:lean}
+
+All definitions, auxiliary results, and main theorems of this paper are
+verified in Lean~4 over Mathlib in \texttt{Mathoverflow178616.lean} ($4{,}699$
+lines, inside the \texttt{Mathoverflow178616} namespace). Every exported theorem
+is proved without
+unproved assumptions, reflection tactics, or heartbeat overrides, and depends
+solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}. Table~\ref{tab:lean} lists the correspondence between the
+paper and the public definitions and theorems in
+\texttt{Mathoverflow178616.lean}.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between the paper and verified public declarations in
+\texttt{Mathoverflow178616.lean}.}\label{tab:lean}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Paper reference & Lean declaration & Line \\
+\midrule
+Eq.~\eqref{eq:block}, $\cA_{p, m}$ &
+  \leandecl{realPartBlock}, \leandecl{Admissible} & 88 \\
+Eqs.~\eqref{eq:Kdef}, \eqref{eq:Qdef} &
+  \leandecl{inverseCoefficient}, \leandecl{pfCoefficient},
+  \leandecl{substitutedNumerator} & 102 \\
+Section~\ref{subsec:equiv} &
+  \leandecl{mkPairs}, \leandecl{conjIdx} & 120 \\
+Theorem~\ref{thm:equiv}(1), Eq.~\eqref{eq:conjK} &
+  \leandecl{Admissible.sq\lu injective},
+  \leandecl{Admissible.inverseCoefficient\lu ne\lu zero} & 273 \\
+Eq.~\eqref{eq:conjK} &
+  \leandecl{Admissible.inverseCoefficient\lu conjIdx} & 292 \\
+Theorem~\ref{thm:equiv}(1) &
+  \leandecl{partial\lu fraction\lu identity} & 407 \\
+Theorem~\ref{thm:equiv}(2) &
+  \leandecl{substitutedNumerator\lu eq\lu C\lu iff} & 432 \\
+Theorem~\ref{thm:equiv}(2) &
+  \leandecl{exists\lu complex\lu ratio\lu iff\lu exists\lu real\lu ratio} & 508 \\
+Theorem~\ref{thm:equiv}(3) &
+  \leandecl{ratio\lu pos\lu of\lu two\lu mul\lu lt} & 597 \\
+Theorem~\ref{thm:pos}(1) &
+  \leandecl{projective\lu injective\lu of\lu le\lu one} & 780 \\
+Theorem~\ref{thm:pos}(2) &
+  \leandecl{projective\lu injective\lu of\lu four\lu mul\lu lt} & 1022 \\
+Theorem~\ref{thm:pos}(3) &
+  \leandecl{injective\lu of\lu four\lu mul\lu le} & 1086 \\
+Proposition~\ref{prop:mtwo} &
+  \leandecl{limiting\lu equilibrium\lu no\lu off\lu diagonal\lu two} & 1283 \\
+Theorem~\ref{thm:sixthree} &
+  \leandecl{prescribed\lu real\lu parts\lu counterexample\lu six\lu three} & 2069 \\
+Theorem~\ref{thm:sixthree} (disproof) &
+  \leandecl{not\lu mathoverflow\lu 178616} & 2213 \\
+Theorem~\ref{thm:spectrum} &
+  \leandecl{full\lu ratio\lu spectrum\lu six\lu three} & 3246 \\
+Theorem~\ref{thm:spectrum} &
+  \leandecl{full\lu constant\lu numerator\lu spectrum\lu six\lu three} & 3263 \\
+Theorem~\ref{thm:alleven} &
+  \leandecl{counterexample\lu all\lu even\lu ge\lu three} & 4668 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{thebibliography}{9}
+
+\bibitem{Dun14}
+Dunham, \emph{A question on partial fraction decompositions}, MathOverflow
+question~178616, asked August~15, 2014, edited April~22, 2015,
+\url{https://mathoverflow.net/questions/178616}.
+
+\bibitem{HJ12}
+R.~A. Horn and C.~R. Johnson, \emph{Matrix Analysis}, 2nd~ed., Cambridge
+University Press, Cambridge, 2012, \texttt{doi:10.1017/CBO9781139020411}.
+
+\bibitem{KP13}
+S.~G. Krantz and H.~R. Parks, \emph{The Implicit Function Theorem: History,
+Theory, and Applications}, Birkh\"auser/Springer, New York, 2013,
+\texttt{doi:10.1007/978-1-4614-5981-1}.
+
+\bibitem{Lan99}
+S.~Lang, \emph{Fundamentals of Differential Geometry}, Graduate Texts in
+Mathematics, vol.~191, Springer, New York, 1999,
+\texttt{doi:10.1007/978-1-4612-0541-8}.
+
+\bibitem{Lan02}
+S.~Lang, \emph{Algebra}, revised 3rd~ed., Graduate Texts in Mathematics,
+vol.~211, Springer, New York, 2002, \texttt{doi:10.1007/978-1-4613-0041-0}.
+
+\bibitem{Sti85}
+T.~J. Stieltjes, \emph{Sur certains polyn\^omes qui v\'erifient une \'equation
+diff\'erentielle lin\'eaire du second ordre et sur la th\'eorie des fonctions de
+Lam\'e}, Acta Math. \textbf{6} (1885), 321--326,
+\texttt{doi:10.1007/BF02400421}.
+
+\end{thebibliography}
+
+\end{document}
